@@ -1,0 +1,5 @@
+target/
+.idea/
+*.iml
+# Test-Datenbank nicht committen; Beispieldaten in Schritt 11 mit git add -f
+library.db
