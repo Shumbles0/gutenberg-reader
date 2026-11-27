@@ -23,11 +23,59 @@ public class Book {
         this.status = ReadStatus.UNGELESEN;
     }
 
-    // TODO Schritt 1: Getter fuer alle Felder schreiben
-    //                 (IntelliJ: Alt+Insert -> Getter)
+    public int getGutenbergId() {
+        return gutenbergId;
+    }
 
-    // TODO Schritt 1: Setter nur fuer Felder, die sich aendern duerfen:
-    //                 status, rating, content, downloadedAt
+    public String getAuthor() {
+        return author;
+    }
 
-    // TODO Schritt 1: toString() ueberschreiben (Titel - Autor), hilft beim Debuggen
+    public String getTitle() {
+        return title;
+    }
+
+    public String getLanguage() {
+        return language;
+    }
+
+    public ReadStatus getStatus() {
+        return status;
+    }
+
+    public Integer getRating() {
+        return rating;
+    }
+
+    public String getContent() {
+        return content;
+    }
+
+    public String getDownloadedAt() {
+        return downloadedAt;
+    }
+
+    public void setStatus(ReadStatus status) {
+        this.status = status;
+    }
+
+    public void setDownloadedAt(String downloadedAt) {
+        this.downloadedAt = downloadedAt;
+    }
+
+    public void setContent(String content) {
+        this.content = content;
+    }
+
+    public void setRating(Integer rating) {
+        this.rating = rating;
+    }
+
+
+
+
+    @Override
+    public String toString() {
+        return title + " " + author;
+    }
 }

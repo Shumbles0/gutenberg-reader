@@ -3,6 +3,7 @@ package reader;
 import reader.controller.MainController;
 import reader.data.BookDao;
 import reader.data.GutenbergClient;
+import reader.model.Book;
 import reader.view.MainView;
 
 import javax.swing.SwingUtilities;
@@ -22,6 +23,8 @@ public class Main {
 
             MainController controller = new MainController(view, dao, client);
             controller.start();
+
+
         });
     }
 }
