@@ -7,6 +7,7 @@ import reader.model.Book;
 import reader.view.MainView;
 
 import javax.swing.SwingUtilities;
+import java.sql.SQLException;
 
 /**
  * Startpunkt der App. Erzeugt alle Objekte und verbindet sie.
@@ -23,6 +24,7 @@ public class Main {
 
             MainController controller = new MainController(view, dao, client);
             controller.start();
+
 
 
         });

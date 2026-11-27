@@ -1,9 +1,6 @@
 package reader.model;
 
-/**
- * Ein Buch. Entspricht einer Zeile in der Tabelle "book".
- * Kennt weder Swing noch SQL.
- */
+
 public class Book {
 
     private final int gutenbergId;   // Primaerschluessel, kommt von Gutenberg
