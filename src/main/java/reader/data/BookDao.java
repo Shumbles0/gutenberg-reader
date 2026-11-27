@@ -139,9 +139,7 @@ public class BookDao {
      * Speichert ein neu heruntergeladenes Buch.
      */
     public void insert(Book book) throws SQLException {
-        // TODO Schritt 2: INSERT INTO book (...) VALUES (?, ?, ?, ...)
-        //   status als Text speichern: book.getStatus().name()
-        //   rating kann null sein -> dann ps.setNull(..., Types.INTEGER), sonst setInt(...)
+
         String sql = """
         INSERT INTO book (gutenberg_id, title, author, language, status, rating, content, downloaded_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -162,9 +160,7 @@ public class BookDao {
              ps.setString(7, book.getContent());
              ps.setString(8, book.getDownloadedAt());
 
-            try (ResultSet rs = ps.executeQuery()){
-                //TODO implement
-            }
+            ps.executeUpdate();
         }
 
     }
@@ -173,13 +169,26 @@ public class BookDao {
      * Speichert geaenderten Status und Bewertung.
      */
     public void updateStatusAndRating(Book book) throws SQLException {
-        // TODO Schritt 2: UPDATE book SET status = ?, rating = ? WHERE gutenberg_id = ?
+       String sql =  "UPDATE book SET status = ?, rating = ? WHERE gutenberg_id = ?";
+
+       try (Connection con = connect(); PreparedStatement ps = con.prepareStatement(sql)){
+            ps.setString(1, book.getStatus().name());
+            ps.setInt(2, book.getRating());
+            ps.setInt(3, book.getGutenbergId());
+
+            ps.executeUpdate();
+       }
     }
 
     /**
      * Loescht genau ein Buch.
      */
     public void delete(int gutenbergId) throws SQLException {
-        // TODO Schritt 2: DELETE FROM book WHERE gutenberg_id = ?
+        String sql = "DELETE FROM book WHERE gutenberg_id = ?";
+        try (Connection con = connect(); PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, gutenbergId);
+
+            ps.executeUpdate();
+        }
     }
 }
