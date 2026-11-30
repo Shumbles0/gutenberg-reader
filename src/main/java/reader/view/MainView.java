@@ -31,6 +31,8 @@ public class MainView extends JFrame {
     private final JComboBox<String> ratingBox = new JComboBox<>(new String[]{"-", "1", "2", "3", "4", "5"});
     private final JButton saveButton = new JButton("Speichern");
     private final JButton deleteButton = new JButton("Löschen");
+    private final JLabel titleLabel = new JLabel(" ");
+    private final JLabel downloadedAtLabel = new JLabel(" ");
 
     // --- unten im Fenster ---
     private final JLabel statusLabel = new JLabel("Bereit");
@@ -85,10 +87,76 @@ public class MainView extends JFrame {
     }
 
     private JPanel createLibraryPanel() {
-        JPanel panel = new JPanel();
-        // TODO Schritt 3: Layout wie Wireframe 2
-        //   links: libraryTable in JScrollPane, darunter statusBox, ratingBox, saveButton, deleteButton
-        //   rechts: readerArea in JScrollPane (nicht editierbar, Zeilenumbruch an)
+
+        readerArea.setEditable(false);
+        readerArea.setLineWrap(true);
+        readerArea.setWrapStyleWord(true);
+
+        libraryTable.removeColumn(libraryTable.getColumnModel().getColumn(3)); // lang
+        libraryTable.removeColumn(libraryTable.getColumnModel().getColumn(2)); // author
+        libraryTable.removeColumn(libraryTable.getColumnModel().getColumn(0)); // id
+
+        Dimension size = new Dimension(120, statusBox.getPreferredSize().height);
+
+
+        JLabel statusTitle = new JLabel("Status");
+        statusTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+        statusBox.setAlignmentX(Component.LEFT_ALIGNMENT);
+        statusBox.setPreferredSize(size);
+        statusBox.setMaximumSize(size);
+
+        JPanel statusPart = new JPanel();
+        statusPart.setLayout(new BoxLayout(statusPart, BoxLayout.Y_AXIS));
+        statusPart.add(statusTitle);
+        statusPart.add(statusBox);
+
+        JLabel ratingTitle = new JLabel("Bewertung (1-5)");
+        ratingTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+        ratingBox.setAlignmentX(Component.LEFT_ALIGNMENT);
+        ratingBox.setPreferredSize(size);
+        ratingBox.setMaximumSize(size);
+
+        JPanel ratingPart = new JPanel();
+        ratingPart.setLayout(new BoxLayout(ratingPart, BoxLayout.Y_AXIS));
+        ratingPart.add(ratingTitle);
+        ratingPart.add(ratingBox);
+
+
+        JPanel boxRow = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        boxRow.add(statusPart);
+        boxRow.add(ratingPart);
+
+
+        saveButton.setPreferredSize(size);
+        deleteButton.setPreferredSize(size);
+
+        JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        buttonRow.add(saveButton);
+        buttonRow.add(deleteButton);
+
+        JPanel controls = new JPanel();
+        controls.setLayout(new BoxLayout(controls, BoxLayout.Y_AXIS));
+        controls.add(boxRow);
+        controls.add(buttonRow);
+
+        JPanel left = new JPanel(new BorderLayout());
+        left.add(new JScrollPane(libraryTable), BorderLayout.CENTER);
+        left.add(controls, BorderLayout.SOUTH);
+
+
+        JPanel header = new JPanel();
+        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
+        header.add(titleLabel);
+        header.add(downloadedAtLabel);
+
+        JPanel right = new JPanel(new BorderLayout());
+        right.add(header, BorderLayout.NORTH);
+        right.add(new JScrollPane(readerArea), BorderLayout.CENTER);
+
+        JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, left, right);
+
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.add(split, BorderLayout.CENTER);
         return panel;
     }
 

@@ -43,8 +43,16 @@ public class BookTableModel extends AbstractTableModel {
 
     @Override
     public Object getValueAt(int row, int column) {
-        // TODO Schritt 3: je nach Spalte das passende Feld zurueckgeben
-        //   switch (column) { case 0 -> book.getGutenbergId(); case 1 -> ... }
-        return null;
+        Book book = books.get(row);
+        return switch (column) {
+            case 0 -> book.getGutenbergId();
+            case 1 -> book.getTitle();
+            case 2 -> book.getAuthor();
+            case 3 -> book.getLanguage();
+            case 4 -> book.getStatus();
+            default -> null;
+
+        };
+
     }
 }
