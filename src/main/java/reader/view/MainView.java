@@ -3,6 +3,7 @@ package reader.view;
 import reader.model.ReadStatus;
 
 import javax.swing.*;
+import java.awt.*;
 
 /**
  * Das Hauptfenster: ein JFrame mit zwei Tabs (Suchen, Bibliothek).
@@ -41,19 +42,43 @@ public class MainView extends JFrame {
         JTabbedPane tabs = new JTabbedPane();
         tabs.addTab("Suchen", createSearchPanel());
         tabs.addTab("Bibliothek", createLibraryPanel());
-        // TODO Schritt 3: tabs und statusLabel ins Fenster legen (BorderLayout: CENTER und SOUTH)
+        setLayout(new BorderLayout());
+        add(tabs, BorderLayout.CENTER);
+        add(statusLabel, BorderLayout.SOUTH);
 
         setSize(900, 600);
         setLocationRelativeTo(null);  // Fenster in der Bildschirmmitte
     }
 
     private JPanel createSearchPanel() {
-        JPanel panel = new JPanel();
-        // TODO Schritt 3: Layout wie Wireframe 1
-        //   oben: Label + searchField + searchButton
-        //   darunter: Label + idField + addByIdButton + searchErrorLabel (rote Schrift)
-        //   Mitte: searchTable in einer JScrollPane
-        //   unten rechts: downloadButton
+        JPanel searchRow = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        searchRow.add(new JLabel("Suchbegriff (Titel oder Autor):"));
+        searchRow.add(searchField);
+        searchRow.add(searchButton);
+
+        JPanel idRow = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        idRow.add(new JLabel("Gutenberg-ID:"));
+        idRow.add(idField);
+        idRow.add(addByIdButton);
+        idRow.add(searchErrorLabel);
+
+        JPanel form = new JPanel();
+        form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
+        form.add(searchRow);
+        form.add(idRow);
+
+        JPanel bottomRow = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        bottomRow.add(downloadButton);
+
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.add(form, BorderLayout.NORTH);
+        panel.add(new JScrollPane(searchTable), BorderLayout.CENTER);
+        panel.add(bottomRow, BorderLayout.SOUTH);
+
+        statusLabel.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
+
+
+
         // TODO Schritt 10: Labels mit setLabelFor(...) an die Felder binden,
         //   Mnemonics setzen (z. B. searchButton.setMnemonic('S')), Tooltip fuer idField
         return panel;
