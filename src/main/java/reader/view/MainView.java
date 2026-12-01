@@ -13,6 +13,8 @@ import java.awt.*;
  */
 public class MainView extends JFrame {
 
+
+
     // --- Tab Suchen ---
     private final JTextField searchField = new JTextField(30);
     private final JButton searchButton = new JButton("Suchen");
@@ -49,7 +51,8 @@ public class MainView extends JFrame {
         add(statusLabel, BorderLayout.SOUTH);
 
         setSize(900, 600);
-        setLocationRelativeTo(null);  // Fenster in der Bildschirmmitte
+        setLocationRelativeTo(null);
+        statusLabel.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
     }
 
     private JPanel createSearchPanel() {
@@ -77,7 +80,7 @@ public class MainView extends JFrame {
         panel.add(new JScrollPane(searchTable), BorderLayout.CENTER);
         panel.add(bottomRow, BorderLayout.SOUTH);
 
-        statusLabel.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
+
 
 
 
@@ -183,6 +186,75 @@ public class MainView extends JFrame {
         statusLabel.setText(text);
     }
 
-    // TODO Schritt 3: Getter fuer alle Felder oben schreiben, die der Controller braucht
-    //   (Buttons, Textfelder, Tabellen, TableModels, readerArea, statusBox, ratingBox)
+    public JLabel getStatusLabel() {
+        return statusLabel;
+    }
+
+    public JLabel getDownloadedAtLabel() {
+        return downloadedAtLabel;
+    }
+
+    public JLabel getTitleLabel() {
+        return titleLabel;
+    }
+
+    public JButton getDeleteButton() {
+        return deleteButton;
+    }
+
+    public JButton getSaveButton() {
+        return saveButton;
+    }
+
+    public JComboBox<String> getRatingBox() {
+        return ratingBox;
+    }
+
+    public JComboBox<ReadStatus> getStatusBox() {
+        return statusBox;
+    }
+
+    public JTextArea getReaderArea() {
+        return readerArea;
+    }
+
+    public JTable getLibraryTable() {
+        return libraryTable;
+    }
+
+    public BookTableModel getLibraryTableModel() {
+        return libraryTableModel;
+    }
+
+    public JButton getDownloadButton() {
+        return downloadButton;
+    }
+
+    public JTable getSearchTable() {
+        return searchTable;
+    }
+
+    public BookTableModel getSearchTableModel() {
+        return searchTableModel;
+    }
+
+    public JLabel getSearchErrorLabel() {
+        return searchErrorLabel;
+    }
+
+    public JButton getAddByIdButton() {
+        return addByIdButton;
+    }
+
+    public JTextField getIdField() {
+        return idField;
+    }
+
+    public JButton getSearchButton() {
+        return searchButton;
+    }
+
+    public JTextField getSearchField() {
+        return searchField;
+    }
 }

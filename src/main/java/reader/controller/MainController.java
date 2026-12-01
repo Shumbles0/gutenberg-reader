@@ -5,6 +5,10 @@ import reader.data.GutenbergClient;
 import reader.model.Book;
 import reader.view.MainView;
 
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Verbindet View und Daten.
  * - haengt Listener an die Buttons der View
@@ -26,11 +30,29 @@ public class MainController {
 
     /** Wird einmal von Main aufgerufen. */
     public void start() {
-        // TODO Schritt 4: dao.createTableIfMissing() aufrufen (try/catch SQLException -> view.showError)
-        // TODO Schritt 4: Listener registrieren, z. B.
-        //   view.getSearchButton().addActionListener(e -> onSearch());
-        //   Enter im Suchfeld: view.getSearchField().addActionListener(e -> onSearch());
-        // TODO Schritt 4: loadLibrary() aufrufen
+
+
+        try {
+            dao.createTableIfMissing();
+        }catch (SQLException ex) {
+            ex.printStackTrace();
+            //exakte deutsch korrekte error msg von ki
+            view.showError("Die Datenbank konnte nicht erstellt werden." +
+                    "\nBitte prüfen, ob der Projektordner beschreibbar ist.");
+        }
+
+
+        view.getSearchButton().addActionListener(e -> onSearch());
+        view.getSearchField().addActionListener(e -> onSearch());
+        view.getDeleteButton().addActionListener(e-> onDelete());
+        view.getAddByIdButton().addActionListener(e -> onAddById());
+        view.getDownloadButton().addActionListener(e -> onDownload());
+        view.getSaveButton().addActionListener(e -> onSave());
+        view.getLibraryTable().getSelectionModel().addListSelectionListener
+                (e -> {if (!e.getValueIsAdjusting()) {onOpenBook();}});
+
+        loadLibrary();
+
         view.setVisible(true);
     }
 
@@ -38,14 +60,32 @@ public class MainController {
 
     /** Alle gespeicherten Buecher laden und im Tab Bibliothek anzeigen. */
     private void loadLibrary() {
-        // TODO Schritt 4: dao.findAll() -> view.getLibraryTableModel().setBooks(...)
-        // TODO Schritt 4: bei SQLException: view.showError("Die Bibliothek konnte nicht geladen werden.")
+
+        try {
+            view.getLibraryTableModel().setBooks(dao.findAll());
+        }catch (SQLException ex) {
+            ex.printStackTrace();
+            //exakte deutsch korrekte error msg von ki
+            view.showError("Die Bibliothek konnte nicht geladen werden.\nBitte die App neu starten.");
+        }
+
     }
 
     /** Ein Buch in der Bibliothek wurde angeklickt: Text und Status anzeigen. */
     private void onOpenBook() {
-        // TODO Schritt 4: ausgewaehlte Zeile holen; wenn keine (-1): nichts tun
-        // TODO Schritt 4: dao.findContent(id) -> in readerArea anzeigen, Cursor an den Anfang
+        Book bookToOpen = selectedLibraryBook();
+        if (bookToOpen == null) {
+            return;
+        }
+        try {
+           String pro =  dao.findContent(bookToOpen.getGutenbergId());
+
+           view.getReaderArea().setText(pro);
+           view.getReaderArea().setCaretPosition(0);
+        }catch (SQLException ex ){
+            ex.printStackTrace();
+            view.showError("konnte das zu öffnende buch nicht finden");
+        };
         // TODO Schritt 5: statusBox und ratingBox auf die Werte des Buches setzen
     }
 
@@ -101,7 +141,11 @@ public class MainController {
 
     /** Das in einer Tabelle ausgewaehlte Buch, oder null wenn nichts ausgewaehlt ist. */
     private Book selectedLibraryBook() {
-        // TODO Schritt 4: libraryTable.getSelectedRow(); -1 -> null; sonst getBookAt(row)
-        return null;
+        int index = view.getLibraryTable().getSelectedRow();
+        if (index == -1) {
+            return null;
+        } else {
+            return view.getLibraryTableModel().getBookAt(index);
+        }
     }
 }
