@@ -33,7 +33,7 @@ public class BookDao {
      */
 
 
-    public void createTableIfMissing() throws SQLException {
+        public void createTableIfMissing() throws SQLException {
 
 
         //sql string von ki
@@ -173,7 +173,12 @@ public class BookDao {
 
        try (Connection con = connect(); PreparedStatement ps = con.prepareStatement(sql)){
             ps.setString(1, book.getStatus().name());
-            ps.setInt(2, book.getRating());
+            if (book.getRating() != null) {
+                ps.setInt(2, book.getRating());
+            } else {
+                ps.setNull(2, Types.INTEGER);
+            }
+
             ps.setInt(3, book.getGutenbergId());
 
             ps.executeUpdate();

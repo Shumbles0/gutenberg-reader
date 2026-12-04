@@ -3,6 +3,7 @@ package reader.view;
 import reader.model.ReadStatus;
 
 import javax.swing.*;
+import javax.swing.border.Border;
 import java.awt.*;
 
 /**
@@ -19,6 +20,7 @@ public class MainView extends JFrame {
     private final JTextField searchField = new JTextField(30);
     private final JButton searchButton = new JButton("Suchen");
     private final JTextField idField = new JTextField(8);
+    private final Border defaultBorder = idField.getBorder();
     private final JButton addByIdButton = new JButton("Per ID hinzufügen");
     private final JLabel searchErrorLabel = new JLabel(" ");
     private final BookTableModel searchTableModel = new BookTableModel();
@@ -65,6 +67,7 @@ public class MainView extends JFrame {
         idRow.add(new JLabel("Gutenberg-ID:"));
         idRow.add(idField);
         idRow.add(addByIdButton);
+        searchErrorLabel.setForeground(Color.RED);
         idRow.add(searchErrorLabel);
 
         JPanel form = new JPanel();
@@ -165,9 +168,14 @@ public class MainView extends JFrame {
 
     // ---------- Methoden, die der Controller aufruft ----------
 
-    /** Rote Fehlermeldung unter dem Eingabefeld anzeigen (leerer Text = Meldung weg). */
-    public void showInputError(String message) {
-        // TODO Schritt 6: Text setzen; bei Fehler Rahmen von idField rot machen
+    /** Rote Fehlermeldung unter dem Eingabefeld anzeigen (1 space = Meldung weg). */
+    public void showInputError(String message, JTextField field) {
+        searchErrorLabel.setText(message.isBlank() ? " " : message);
+        idField.setBorder(defaultBorder);
+        searchField.setBorder(defaultBorder);
+        if (!message.isBlank()) {
+            field.setBorder(BorderFactory.createLineBorder(Color.RED, 2, true));
+        }
     }
 
     /** Fehlermeldung als Dialog, z. B. bei Datenbank- oder Netzwerkfehlern. */
@@ -177,8 +185,11 @@ public class MainView extends JFrame {
 
     /** Ja/Nein-Frage, z. B. vor dem Loeschen. Gibt true zurueck bei "Ja". */
     public boolean confirm(String question) {
-        // TODO Schritt 5: JOptionPane.showConfirmDialog(...) verwenden
-        return false;
+        int answer = JOptionPane.showConfirmDialog(this,
+                question, "Bestätigen", JOptionPane.YES_NO_OPTION);
+        return answer == JOptionPane.YES_OPTION;
+
+
     }
 
     /** Text unten im Fenster setzen, z. B. "Lade Buch ..." */

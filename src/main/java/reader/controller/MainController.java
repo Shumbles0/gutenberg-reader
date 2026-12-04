@@ -3,6 +3,7 @@ package reader.controller;
 import reader.data.BookDao;
 import reader.data.GutenbergClient;
 import reader.model.Book;
+import reader.model.ReadStatus;
 import reader.view.MainView;
 
 import java.sql.SQLException;
@@ -85,37 +86,84 @@ public class MainController {
         }catch (SQLException ex ){
             ex.printStackTrace();
             view.showError("konnte das zu öffnende buch nicht finden");
-        };
-        // TODO Schritt 5: statusBox und ratingBox auf die Werte des Buches setzen
+        }
+        view.getDownloadedAtLabel().setText(bookToOpen.getDownloadedAt());
+        view.getTitleLabel().setText(bookToOpen.getTitle());
+
+        view.getStatusBox().setSelectedItem(bookToOpen.getStatus());
+        Integer  r = bookToOpen.getRating();
+        view.getRatingBox().setSelectedItem(r == null  ? "-" : r.toString());
     }
 
     /** Status und Bewertung speichern. */
     private void onSave() {
-        // TODO Schritt 5: ausgewaehltes Buch holen, Werte aus statusBox/ratingBox setzen
-        // TODO Schritt 5: dao.updateStatusAndRating(book), danach loadLibrary()
+
+        Book selectedBook = selectedLibraryBook();
+        try {
+            if (selectedBook == null) {
+                view.showError("Kein Buch ausgewählt");
+                return;
+            }
+            selectedBook.setStatus((ReadStatus) view.getStatusBox().getSelectedItem());
+
+            String r = (String) view.getRatingBox().getSelectedItem();
+            selectedBook.setRating(r.equals("-") ? null : Integer.parseInt(r));
+
+                dao.updateStatusAndRating(selectedBook);
+                loadLibrary();
+
+        }catch (SQLException ex) {
+            ex.printStackTrace();
+            view.showError("Speichern fehlgeschlagen.");
+        }
     }
 
     /** Ausgewaehltes Buch loeschen. */
     private void onDelete() {
-        // TODO Schritt 5: ausgewaehltes Buch holen; wenn keins: Hinweis anzeigen
-        // TODO Schritt 5 (erst NACH dem ersten Test): vorher view.confirm("... wirklich loeschen?")
-        //   Siehe Bericht Abschnitt 3 "Im Test erkannt"
-        // TODO Schritt 5: dao.delete(id), danach loadLibrary() und readerArea leeren
+        Book selectedBook = selectedLibraryBook();
+        try {
+            if (selectedBook == null) {
+                view.showError("Kein Buch ausgewählt");
+                return;
+            }
+            // Frage string von ki
+            if ( view.confirm("Wollen Sie \"" + selectedBook.getTitle() + "\" wirklich löschen?")) {
+                dao.delete(selectedBook.getGutenbergId());
+                loadLibrary();
+                view.getReaderArea().setText("");
+                view.getTitleLabel().setText("");
+                view.getDownloadedAtLabel().setText("");
+            }
+
+        }catch (SQLException ex) {
+            ex.printStackTrace();
+            view.showError("Löschen fehlgeschlagen");
+
+        }
     }
 
     // ---------- Suchen ----------
 
     /** Suche nach Titel oder Autor. */
     private void onSearch() {
-        // TODO Schritt 6: Suchbegriff trimmen; leer -> view.showInputError("Bitte einen Suchbegriff eingeben.")
+        String term = view.getSearchField().getText().trim();
+        if (term.isEmpty()) {
+            view.showInputError("Bitte einen Suchbegriff eingeben", view.getSearchField());
+            return;
+        }
+        view.showInputError(" ", view.getSearchField());
         // TODO Schritt 7: client.search(term) in einem SwingWorker ausfuehren,
         //   Ergebnis in done() in die Suchtabelle schreiben
     }
 
     /** Buch direkt ueber die Gutenberg-ID hinzufuegen. */
     private void onAddById() {
-        // TODO Schritt 6: Integer id = parseId(view.getIdField().getText()); bei null abbrechen
+        Integer id = parseId(view.getIdField().getText().trim());
+        if (id == null) {
+           return;
+        }
         // TODO Schritt 8: client.findById(id), dann wie onDownload() weiter
+
     }
 
     /** Ausgewaehltes Suchergebnis herunterladen und speichern. */
@@ -132,11 +180,25 @@ public class MainController {
      * Gibt die Zahl zurueck oder null (und zeigt dann eine Fehlermeldung).
      */
     private Integer parseId(String input) {
-        // TODO Schritt 6: leer -> "Bitte eine Gutenberg-ID eingeben."
-        // TODO Schritt 6: Integer.parseInt in try/catch NumberFormatException -> "Bitte eine Zahl eingeben, z. B. 22367"
-        // TODO Schritt 6: Zahl <= 0 -> gleiche Meldung
-        // TODO Schritt 6: gueltig -> view.showInputError("") (Meldung entfernen) und Zahl zurueckgeben
-        return null;
+        input = input.trim();
+        if (input.isEmpty()) {
+            view.showInputError("Bitte eine Gutenberg-ID eingeben", view.getIdField());
+            return null;
+        }
+        int id;
+        try {
+            id = Integer.parseInt(input);
+        } catch (NumberFormatException ex) {
+            view.showInputError("Bitte eine gültige Gutenberg-ID eingeben", view.getIdField());
+            return null;
+        }
+        if (id <= 0) {
+            view.showInputError("Gutenberg-ID's sind positive zahlen", view.getIdField());
+            return null;
+        }
+        view.showInputError(" ", view.getIdField());
+        return id;
+
     }
 
     /** Das in einer Tabelle ausgewaehlte Buch, oder null wenn nichts ausgewaehlt ist. */
