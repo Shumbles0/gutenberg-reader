@@ -1,9 +1,19 @@
 package reader.data;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import reader.model.Book;
 
 import java.io.IOException;
+import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -28,12 +38,28 @@ public class GutenbergClient {
      * Beispiel-URL: https://gutendex.com/books?search=kafka
      */
     public List<Book> search(String term) throws IOException, InterruptedException {
-        List<Book> results = new ArrayList<>();
-        // TODO Schritt 7: Suchbegriff mit URLEncoder.encode(term, StandardCharsets.UTF_8) kodieren
-        // TODO Schritt 7: GET-Anfrage senden, Antwort als String holen
-        // TODO Schritt 7: JSON mit Gson lesen: Feld "results" ist eine Liste von Buechern
-        //   pro Buch: "id", "title", "authors"[0]."name", "languages"[0]
-        return results;
+        List<Book> books = new ArrayList<>();
+        String encoded = URLEncoder.encode(term, StandardCharsets.UTF_8);
+        String url = API + "?search=" + encoded;
+
+        HttpRequest request = HttpRequest.newBuilder(URI.create(url))
+                .timeout(Duration.ofSeconds(30)).GET().build();
+
+        HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+
+
+        if (response.statusCode() != 200) {
+            throw new IOException("Gutendex antwortet mit Status " + response.statusCode());
+        }
+
+        JsonObject root = JsonParser.parseString(response.body()).getAsJsonObject();
+        JsonArray results = root.getAsJsonArray("results");
+        for (JsonElement je : results) {
+            books.add(toBook(je.getAsJsonObject()));
+
+        }
+
+        return books;
     }
 
     /**
@@ -41,9 +67,24 @@ public class GutenbergClient {
      * Beispiel-URL: https://gutendex.com/books/22367
      */
     public Book findById(int gutenbergId) throws IOException, InterruptedException {
-        // TODO Schritt 7: wie search(), aber die Antwort ist direkt EIN Buch
-        // TODO Schritt 7: bei Status 404 null zurueckgeben (ID gibt es nicht)
-        return null;
+        String url = API + "/" + gutenbergId;
+
+        HttpRequest request = HttpRequest.newBuilder(URI.create(url))
+                .timeout(Duration.ofSeconds(30)).GET().build();
+
+        HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() != 200) {
+            if (response.statusCode() == 404){
+                return null;
+            }else {
+                throw new IOException("Gutendex antwortet mit Status " + response.statusCode());
+            }
+        }
+        JsonObject root = JsonParser.parseString(response.body()).getAsJsonObject();
+
+        return toBook(root);
+
     }
 
     /**
@@ -55,4 +96,27 @@ public class GutenbergClient {
         // TODO Schritt 8: Wenn kein text/plain vorhanden ist: IOException mit verstaendlicher Meldung werfen
         return null;
     }
+
+    private Book toBook(JsonObject o) {
+        int id = o.get("id").getAsInt();
+        String title = o.get("title").getAsString();
+
+        String author;
+        if (o.getAsJsonArray("authors").isEmpty()) {
+            author = "Unbekannt";
+        }else {
+            author = o.getAsJsonArray("authors").get(0).getAsJsonObject().get("name").getAsString();
+        }
+
+        String language;
+        JsonArray langs = o.getAsJsonArray("languages");
+        if (langs.isEmpty()){
+            language = "Unbekannt";
+        }else {
+            language = langs.get(0).getAsString();
+        }
+        return new Book(id, title, author, language);
+    }
 }
+
+
