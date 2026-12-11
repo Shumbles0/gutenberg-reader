@@ -12,6 +12,7 @@ import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -43,9 +44,9 @@ public class GutenbergClient {
         String url = API + "?search=" + encoded;
 
         HttpRequest request = HttpRequest.newBuilder(URI.create(url))
-                .timeout(Duration.ofSeconds(30)).GET().build();
+                .timeout(Duration.ofSeconds(20)).GET().build();
 
-        HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response = send(request);
 
 
         if (response.statusCode() != 200) {
@@ -55,6 +56,9 @@ public class GutenbergClient {
         JsonObject root = JsonParser.parseString(response.body()).getAsJsonObject();
         JsonArray results = root.getAsJsonArray("results");
         for (JsonElement je : results) {
+            if (!je.getAsJsonObject().get("media_type").getAsString().equals("Text")) {
+                continue;
+            }
             books.add(toBook(je.getAsJsonObject()));
 
         }
@@ -70,9 +74,9 @@ public class GutenbergClient {
         String url = API + "/" + gutenbergId;
 
         HttpRequest request = HttpRequest.newBuilder(URI.create(url))
-                .timeout(Duration.ofSeconds(30)).GET().build();
+                .timeout(Duration.ofSeconds(20)).GET().build();
 
-        HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response = send(request);
 
         if (response.statusCode() != 200) {
             if (response.statusCode() == 404){
@@ -116,6 +120,14 @@ public class GutenbergClient {
             language = langs.get(0).getAsString();
         }
         return new Book(id, title, author, language);
+    }
+
+    private HttpResponse<String> send (HttpRequest req) throws IOException, InterruptedException {
+        try {
+            return http.send(req, HttpResponse.BodyHandlers.ofString());
+        }catch (HttpTimeoutException ex) {
+            return http.send(req, HttpResponse.BodyHandlers.ofString());
+        }
     }
 }
 

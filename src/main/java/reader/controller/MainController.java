@@ -6,9 +6,12 @@ import reader.model.Book;
 import reader.model.ReadStatus;
 import reader.view.MainView;
 
+import javax.swing.*;
+import java.net.http.HttpTimeoutException;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutionException;
 
 /**
  * Verbindet View und Daten.
@@ -152,8 +155,36 @@ public class MainController {
             return;
         }
         view.showInputError(" ", view.getSearchField());
-        // TODO Schritt 7: client.search(term) in einem SwingWorker ausfuehren,
-        //   Ergebnis in done() in die Suchtabelle schreiben
+        view.setStatusText("Suche läuft …");
+        view.getSearchButton().setEnabled(false);
+        new SwingWorker<List<Book>, Void>() {
+
+            @Override
+            protected List<Book> doInBackground() throws Exception {
+                return client.search(term);
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    view.getSearchButton().setEnabled(true);
+                    List<Book> books = get();
+
+                   view.getSearchTableModel().setBooks(books);
+                   view.setStatusText(books.size() + " Treffer");
+                } catch (InterruptedException | ExecutionException ex) {
+                    ex.printStackTrace();
+                    // fehler string von ki
+                    if (ex.getCause() instanceof HttpTimeoutException) {
+                        view.showError("Gutendex antwortet gerade nicht (Zeitüberschreitung).\nBitte später erneut versuchen oder das Buch per ID hinzufügen.");
+                    } else {
+                        view.showError("Suche fehlgeschlagen.\nBitte Internetverbindung prüfen.");
+                    }
+                    view.setStatusText("Bereit");
+                }
+            }
+
+        }.execute();
     }
 
     /** Buch direkt ueber die Gutenberg-ID hinzufuegen. */
