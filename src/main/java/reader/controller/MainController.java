@@ -9,7 +9,7 @@ import reader.view.MainView;
 import javax.swing.*;
 import java.net.http.HttpTimeoutException;
 import java.sql.SQLException;
-import java.util.ArrayList;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 
@@ -32,13 +32,15 @@ public class MainController {
         this.client = client;
     }
 
-    /** Wird einmal von Main aufgerufen. */
+    /**
+     * Wird einmal von Main aufgerufen.
+     */
     public void start() {
 
 
         try {
             dao.createTableIfMissing();
-        }catch (SQLException ex) {
+        } catch (SQLException ex) {
             ex.printStackTrace();
             //exakte deutsch korrekte error msg von ki
             view.showError("Die Datenbank konnte nicht erstellt werden." +
@@ -48,12 +50,16 @@ public class MainController {
 
         view.getSearchButton().addActionListener(e -> onSearch());
         view.getSearchField().addActionListener(e -> onSearch());
-        view.getDeleteButton().addActionListener(e-> onDelete());
+        view.getDeleteButton().addActionListener(e -> onDelete());
         view.getAddByIdButton().addActionListener(e -> onAddById());
         view.getDownloadButton().addActionListener(e -> onDownload());
         view.getSaveButton().addActionListener(e -> onSave());
         view.getLibraryTable().getSelectionModel().addListSelectionListener
-                (e -> {if (!e.getValueIsAdjusting()) {onOpenBook();}});
+                (e -> {
+                    if (!e.getValueIsAdjusting()) {
+                        onOpenBook();
+                    }
+                });
 
         loadLibrary();
 
@@ -62,12 +68,14 @@ public class MainController {
 
     // ---------- Bibliothek ----------
 
-    /** Alle gespeicherten Buecher laden und im Tab Bibliothek anzeigen. */
+    /**
+     * Alle gespeicherten Buecher laden und im Tab Bibliothek anzeigen.
+     */
     private void loadLibrary() {
 
         try {
             view.getLibraryTableModel().setBooks(dao.findAll());
-        }catch (SQLException ex) {
+        } catch (SQLException ex) {
             ex.printStackTrace();
             //exakte deutsch korrekte error msg von ki
             view.showError("Die Bibliothek konnte nicht geladen werden.\nBitte die App neu starten.");
@@ -75,18 +83,20 @@ public class MainController {
 
     }
 
-    /** Ein Buch in der Bibliothek wurde angeklickt: Text und Status anzeigen. */
+    /**
+     * Ein Buch in der Bibliothek wurde angeklickt: Text und Status anzeigen.
+     */
     private void onOpenBook() {
         Book bookToOpen = selectedLibraryBook();
         if (bookToOpen == null) {
             return;
         }
         try {
-           String pro =  dao.findContent(bookToOpen.getGutenbergId());
+            String pro = dao.findContent(bookToOpen.getGutenbergId());
 
-           view.getReaderArea().setText(pro);
-           view.getReaderArea().setCaretPosition(0);
-        }catch (SQLException ex ){
+            view.getReaderArea().setText(pro);
+            view.getReaderArea().setCaretPosition(0);
+        } catch (SQLException ex) {
             ex.printStackTrace();
             view.showError("konnte das zu öffnende buch nicht finden");
         }
@@ -94,11 +104,13 @@ public class MainController {
         view.getTitleLabel().setText(bookToOpen.getTitle());
 
         view.getStatusBox().setSelectedItem(bookToOpen.getStatus());
-        Integer  r = bookToOpen.getRating();
-        view.getRatingBox().setSelectedItem(r == null  ? "-" : r.toString());
+        Integer r = bookToOpen.getRating();
+        view.getRatingBox().setSelectedItem(r == null ? "-" : r.toString());
     }
 
-    /** Status und Bewertung speichern. */
+    /**
+     * Status und Bewertung speichern.
+     */
     private void onSave() {
 
         Book selectedBook = selectedLibraryBook();
@@ -110,18 +122,20 @@ public class MainController {
             selectedBook.setStatus((ReadStatus) view.getStatusBox().getSelectedItem());
 
             String r = (String) view.getRatingBox().getSelectedItem();
-            selectedBook.setRating(r.equals("-") ? null : Integer.parseInt(r));
+            selectedBook.setRating(r == null || r.equals("-") ? null : Integer.parseInt(r));
 
-                dao.updateStatusAndRating(selectedBook);
-                loadLibrary();
+            dao.updateStatusAndRating(selectedBook);
+            loadLibrary();
 
-        }catch (SQLException ex) {
+        } catch (SQLException ex) {
             ex.printStackTrace();
             view.showError("Speichern fehlgeschlagen.");
         }
     }
 
-    /** Ausgewaehltes Buch loeschen. */
+    /**
+     * Ausgewaehltes Buch loeschen.
+     */
     private void onDelete() {
         Book selectedBook = selectedLibraryBook();
         try {
@@ -130,7 +144,7 @@ public class MainController {
                 return;
             }
             // Frage string von ki
-            if ( view.confirm("Wollen Sie \"" + selectedBook.getTitle() + "\" wirklich löschen?")) {
+            if (view.confirm("Wollen Sie \"" + selectedBook.getTitle() + "\" wirklich löschen?")) {
                 dao.delete(selectedBook.getGutenbergId());
                 loadLibrary();
                 view.getReaderArea().setText("");
@@ -138,7 +152,7 @@ public class MainController {
                 view.getDownloadedAtLabel().setText("");
             }
 
-        }catch (SQLException ex) {
+        } catch (SQLException ex) {
             ex.printStackTrace();
             view.showError("Löschen fehlgeschlagen");
 
@@ -147,7 +161,9 @@ public class MainController {
 
     // ---------- Suchen ----------
 
-    /** Suche nach Titel oder Autor. */
+    /**
+     * Suche nach Titel oder Autor.
+     */
     private void onSearch() {
         String term = view.getSearchField().getText().trim();
         if (term.isEmpty()) {
@@ -170,11 +186,11 @@ public class MainController {
                     view.getSearchButton().setEnabled(true);
                     List<Book> books = get();
 
-                   view.getSearchTableModel().setBooks(books);
-                   view.setStatusText(books.size() + " Treffer");
+                    view.getSearchTableModel().setBooks(books);
+                    view.setStatusText(books.size() + " Treffer");
                 } catch (InterruptedException | ExecutionException ex) {
                     ex.printStackTrace();
-                    // fehler string von ki
+                    // fehler strings von ki
                     if (ex.getCause() instanceof HttpTimeoutException) {
                         view.showError("Gutendex antwortet gerade nicht (Zeitüberschreitung).\nBitte später erneut versuchen oder das Buch per ID hinzufügen.");
                     } else {
@@ -187,21 +203,30 @@ public class MainController {
         }.execute();
     }
 
-    /** Buch direkt ueber die Gutenberg-ID hinzufuegen. */
+    /**
+     * Buch direkt ueber die Gutenberg-ID hinzufuegen.
+     */
     private void onAddById() {
-        Integer id = parseId(view.getIdField().getText().trim());
+        Integer id = parseId(view.getIdField().getText());
         if (id == null) {
-           return;
+            return;
         }
-        // TODO Schritt 8: client.findById(id), dann wie onDownload() weiter
 
+        downloadAndSave(id, null);
     }
 
-    /** Ausgewaehltes Suchergebnis herunterladen und speichern. */
+    /**
+     * Ausgewaehltes Suchergebnis herunterladen und speichern.
+     */
     private void onDownload() {
-        // TODO Schritt 8: ausgewaehltes Buch holen; schon vorhanden (dao.exists) -> Hinweis, abbrechen
-        // TODO Schritt 8: im SwingWorker: client.downloadText(id), book.setContent(...), dao.insert(book)
-        // TODO Schritt 8: in done(): loadLibrary(), Statuszeile "Gespeichert", Fehler anzeigen falls einer kam
+        int index = view.getSearchTable().getSelectedRow();
+        if (index == -1) {
+            view.showError("Bitte zuerst ein Buch in der Liste auswählen.");
+            return;
+        }
+        Book book = view.getSearchTableModel().getBookAt(index);
+        downloadAndSave(book.getGutenbergId(), book);
+
     }
 
     // ---------- Hilfsmethoden ----------
@@ -232,7 +257,9 @@ public class MainController {
 
     }
 
-    /** Das in einer Tabelle ausgewaehlte Buch, oder null wenn nichts ausgewaehlt ist. */
+    /**
+     * Das in einer Tabelle ausgewaehlte Buch, oder null wenn nichts ausgewaehlt ist.
+     */
     private Book selectedLibraryBook() {
         int index = view.getLibraryTable().getSelectedRow();
         if (index == -1) {
@@ -240,5 +267,72 @@ public class MainController {
         } else {
             return view.getLibraryTableModel().getBookAt(index);
         }
+    }
+
+    //helper
+    private void downloadAndSave(int gutenbergId, Book knownBook) {
+
+        try {
+            if (dao.exists(gutenbergId)) {
+                view.showError("Dieses Buch ist schon in der Bibliothek.");
+                return;
+            }
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+            view.showError("Die Bibliothek konnte nicht geprüft werden.");
+            return;
+        }
+
+        view.setStatusText("Lade Buch mit ID " + gutenbergId + " ...");
+        view.getDownloadButton().setEnabled(false);
+        view.getAddByIdButton().setEnabled(false);
+
+        new SwingWorker<Book, Void>() {
+
+            @Override
+            protected Book doInBackground() throws Exception {
+                Book book = knownBook == null ? client.findById(gutenbergId) : knownBook;
+                if (book == null) {
+                    return null;
+                }
+                book.setContent(client.downloadText(gutenbergId));
+                book.setDownloadedAt(LocalDate.now().toString());
+                dao.insert(book);
+                return book;
+            }
+
+            @Override
+            protected void done() {
+                view.getDownloadButton().setEnabled(true);
+                view.getAddByIdButton().setEnabled(true);
+
+                try {
+                    Book book = get();
+                    if (book == null) {
+                        view.showInputError("Diese Gutenberg-ID gibt es nicht.",
+                                view.getIdField());
+                        view.setStatusText("Bereit");
+                        return;
+                    }
+                    loadLibrary();
+                    view.setStatusText(book.getTitle() + " wurde gespeichert");
+                } catch (InterruptedException | ExecutionException ex) {
+                    ex.printStackTrace();
+                    Throwable cause = ex.getCause();
+
+                    if (cause instanceof HttpTimeoutException) {
+                        view.showError("Gutendex antwortet gerade nicht (Zeitüberschreitung).\nBitte später erneut versuchen.");
+                    } else if (cause instanceof SQLException) {
+                        view.showError("Das Buch konnte nicht gespeichert werden.");
+                    } else {
+                        view.showError("Das Buch konnte nicht geladen werden.\n" + (cause != null ? cause.getMessage() : " "));
+                    }
+                    view.setStatusText("Bereit");
+                }
+            }
+
+
+        }.execute();
+
     }
 }

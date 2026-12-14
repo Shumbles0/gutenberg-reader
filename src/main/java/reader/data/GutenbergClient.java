@@ -65,12 +65,8 @@ public class GutenbergClient {
 
         return books;
     }
-
-    /**
-     * Holt die Metadaten zu genau einer ID.
-     * Beispiel-URL: https://gutendex.com/books/22367
-     */
-    public Book findById(int gutenbergId) throws IOException, InterruptedException {
+    //helper
+    private JsonObject fetchBookJson(int gutenbergId) throws IOException, InterruptedException {
         String url = API + "/" + gutenbergId;
 
         HttpRequest request = HttpRequest.newBuilder(URI.create(url))
@@ -85,9 +81,19 @@ public class GutenbergClient {
                 throw new IOException("Gutendex antwortet mit Status " + response.statusCode());
             }
         }
-        JsonObject root = JsonParser.parseString(response.body()).getAsJsonObject();
+        return JsonParser.parseString(response.body()).getAsJsonObject();
+    }
 
-        return toBook(root);
+    /**
+     * Holt die Metadaten zu genau einer ID.
+     * Beispiel-URL: https://gutendex.com/books/22367
+     */
+    public Book findById(int gutenbergId) throws IOException, InterruptedException {
+
+        JsonObject root = fetchBookJson(gutenbergId);
+
+        return root == null ? null : toBook(root);
+
 
     }
 
@@ -95,10 +101,34 @@ public class GutenbergClient {
      * Laedt den Volltext eines Buches.
      */
     public String downloadText(int gutenbergId) throws IOException, InterruptedException {
-        // TODO Schritt 8: Im JSON eines Buches steht unter "formats" der Link zum Text,
-        //   Schluessel beginnt mit "text/plain". Diesen Link herunterladen.
-        // TODO Schritt 8: Wenn kein text/plain vorhanden ist: IOException mit verstaendlicher Meldung werfen
-        return null;
+        JsonObject root = fetchBookJson(gutenbergId);
+        if (root == null) {
+            throw new IOException("Dieses Buch gibt es nicht.");
+        }
+        JsonObject formats = root.getAsJsonObject("formats");
+        String textUrl = null;
+        for(String key : formats.keySet()) {
+            String url = formats.get(key).getAsString();
+            if (key.startsWith("text/plain") && !url.endsWith(".zip")) {
+                textUrl = formats.get(key).getAsString();
+                break;
+            }
+        }
+    if (textUrl == null) {
+        throw new IOException("Für dieses Buch gibt es keine Textversion.");
+    }
+
+        HttpRequest request = HttpRequest.newBuilder(URI.create(textUrl))
+                .timeout(Duration.ofSeconds(45)).GET().build();
+
+        HttpResponse<String> response = send(request);
+
+        if (response.statusCode() != 200) {
+            throw new IOException("Gutenberg antwortet mit Status " + response.statusCode());
+        }
+        return response.body();
+
+
     }
 
     private Book toBook(JsonObject o) {
