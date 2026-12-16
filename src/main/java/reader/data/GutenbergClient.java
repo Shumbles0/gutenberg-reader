@@ -41,7 +41,7 @@ public class GutenbergClient {
     public List<Book> search(String term) throws IOException, InterruptedException {
         List<Book> books = new ArrayList<>();
         String encoded = URLEncoder.encode(term, StandardCharsets.UTF_8);
-        String url = API + "?search=" + encoded;
+        String url = API + "/?search=" + encoded;
 
         HttpRequest request = HttpRequest.newBuilder(URI.create(url))
                 .timeout(Duration.ofSeconds(20)).GET().build();
@@ -67,7 +67,7 @@ public class GutenbergClient {
     }
     //helper
     private JsonObject fetchBookJson(int gutenbergId) throws IOException, InterruptedException {
-        String url = API + "/" + gutenbergId;
+        String url = API + "/" + gutenbergId + "/";
 
         HttpRequest request = HttpRequest.newBuilder(URI.create(url))
                 .timeout(Duration.ofSeconds(20)).GET().build();

@@ -3,11 +3,9 @@ package reader;
 import reader.controller.MainController;
 import reader.data.BookDao;
 import reader.data.GutenbergClient;
-import reader.model.Book;
 import reader.view.MainView;
 
-import javax.swing.SwingUtilities;
-import java.sql.SQLException;
+import javax.swing.*;
 
 /**
  * Startpunkt der App. Erzeugt alle Objekte und verbindet sie.
