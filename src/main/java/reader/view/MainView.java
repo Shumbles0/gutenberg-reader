@@ -5,6 +5,7 @@ import reader.model.ReadStatus;
 import javax.swing.*;
 import javax.swing.border.Border;
 import java.awt.*;
+import java.awt.event.KeyEvent;
 
 /**
  * Das Hauptfenster: ein JFrame mit zwei Tabs (Suchen, Bibliothek).
@@ -14,7 +15,7 @@ import java.awt.*;
  */
 public class MainView extends JFrame {
 
-
+    private static final Color ERROR_COLOR = new Color(180, 0, 0);
 
     // --- Tab Suchen ---
     private final JTextField searchField = new JTextField(30);
@@ -48,6 +49,8 @@ public class MainView extends JFrame {
         JTabbedPane tabs = new JTabbedPane();
         tabs.addTab("Suchen", createSearchPanel());
         tabs.addTab("Bibliothek", createLibraryPanel());
+        tabs.setMnemonicAt(0, KeyEvent.VK_S);
+        tabs.setMnemonicAt(1, KeyEvent.VK_B);
         setLayout(new BorderLayout());
         add(tabs, BorderLayout.CENTER);
         add(statusLabel, BorderLayout.SOUTH);
@@ -55,25 +58,44 @@ public class MainView extends JFrame {
         setSize(900, 600);
         setLocationRelativeTo(null);
         statusLabel.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
+        statusLabel.getAccessibleContext().setAccessibleName("Statuszeile");
     }
 
     private JPanel createSearchPanel() {
+        JLabel searchLabel = new JLabel("Suchbegriff (Titel oder Autor):");
+        searchLabel.setLabelFor(searchField);
+        searchLabel.setDisplayedMnemonic('T');
+        searchField.setToolTipText("Titel oder Autor eingeben, Enter startet die Suche");
+        searchButton.setMnemonic('U');
+
         JPanel searchRow = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        searchRow.add(new JLabel("Suchbegriff (Titel oder Autor):"));
+        searchRow.add(searchLabel);
         searchRow.add(searchField);
         searchRow.add(searchButton);
 
+        JLabel idLabel = new JLabel("Gutenberg-ID:");
+        idLabel.setLabelFor(idField);
+        idLabel.setDisplayedMnemonic('G');
+        idField.setToolTipText("Nummer aus der Gutenberg-Adresse, z. B. 22367");
+        addByIdButton.setMnemonic('P');
+
         JPanel idRow = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        idRow.add(new JLabel("Gutenberg-ID:"));
+        idRow.add(idLabel);
         idRow.add(idField);
         idRow.add(addByIdButton);
-        searchErrorLabel.setForeground(Color.RED);
+        searchErrorLabel.setForeground(ERROR_COLOR);
         idRow.add(searchErrorLabel);
 
         JPanel form = new JPanel();
         form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
         form.add(searchRow);
         form.add(idRow);
+
+        searchTable.getAccessibleContext().setAccessibleName("Suchergebnisse");
+        searchTable.getTableHeader().setReorderingAllowed(false);
+
+        downloadButton.setMnemonic('H');
+        downloadButton.setToolTipText("Ausgewähltes Suchergebnis in die Bibliothek laden");
 
         JPanel bottomRow = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         bottomRow.add(downloadButton);
@@ -82,13 +104,6 @@ public class MainView extends JFrame {
         panel.add(form, BorderLayout.NORTH);
         panel.add(new JScrollPane(searchTable), BorderLayout.CENTER);
         panel.add(bottomRow, BorderLayout.SOUTH);
-
-
-
-
-
-        // TODO Schritt 10: Labels mit setLabelFor(...) an die Felder binden,
-        //   Mnemonics setzen (z. B. searchButton.setMnemonic('S')), Tooltip fuer idField
         return panel;
     }
 
@@ -97,15 +112,20 @@ public class MainView extends JFrame {
         readerArea.setEditable(false);
         readerArea.setLineWrap(true);
         readerArea.setWrapStyleWord(true);
+        readerArea.setFont(new Font(Font.SERIF, Font.PLAIN, 16));
+        readerArea.setMargin(new Insets(8, 12, 8, 12));
+        readerArea.getAccessibleContext().setAccessibleName("Buchtext");
 
-        libraryTable.removeColumn(libraryTable.getColumnModel().getColumn(3)); // lang
-        libraryTable.removeColumn(libraryTable.getColumnModel().getColumn(2)); // author
-        libraryTable.removeColumn(libraryTable.getColumnModel().getColumn(0)); // id
+        libraryTable.removeColumn(libraryTable.getColumnModel().getColumn(3));
+        libraryTable.removeColumn(libraryTable.getColumnModel().getColumn(2));
+        libraryTable.removeColumn(libraryTable.getColumnModel().getColumn(0));
+        libraryTable.getAccessibleContext().setAccessibleName("Bibliothek");
 
         Dimension size = new Dimension(120, statusBox.getPreferredSize().height);
 
-
         JLabel statusTitle = new JLabel("Status");
+        statusTitle.setLabelFor(statusBox);
+        statusTitle.setDisplayedMnemonic('A');
         statusTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
         statusBox.setAlignmentX(Component.LEFT_ALIGNMENT);
         statusBox.setPreferredSize(size);
@@ -117,24 +137,29 @@ public class MainView extends JFrame {
         statusPart.add(statusBox);
 
         JLabel ratingTitle = new JLabel("Bewertung (1-5)");
+        ratingTitle.setLabelFor(ratingBox);
+        ratingTitle.setDisplayedMnemonic('W');
         ratingTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
         ratingBox.setAlignmentX(Component.LEFT_ALIGNMENT);
         ratingBox.setPreferredSize(size);
         ratingBox.setMaximumSize(size);
+        ratingBox.setToolTipText("\"-\" bedeutet: noch nicht bewertet");
 
         JPanel ratingPart = new JPanel();
         ratingPart.setLayout(new BoxLayout(ratingPart, BoxLayout.Y_AXIS));
         ratingPart.add(ratingTitle);
         ratingPart.add(ratingBox);
 
-
         JPanel boxRow = new JPanel(new FlowLayout(FlowLayout.LEFT));
         boxRow.add(statusPart);
         boxRow.add(ratingPart);
 
-
         saveButton.setPreferredSize(size);
+        saveButton.setMnemonic('R');
+        saveButton.setToolTipText("Status und Bewertung des ausgewählten Buches speichern");
         deleteButton.setPreferredSize(size);
+        deleteButton.setMnemonic('L');
+        deleteButton.setToolTipText("Ausgewähltes Buch aus der Bibliothek entfernen");
 
         JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.LEFT));
         buttonRow.add(saveButton);
@@ -149,6 +174,7 @@ public class MainView extends JFrame {
         left.add(new JScrollPane(libraryTable), BorderLayout.CENTER);
         left.add(controls, BorderLayout.SOUTH);
 
+        titleLabel.setFont(titleLabel.getFont().deriveFont(Font.BOLD, 16f));
 
         JPanel header = new JPanel();
         header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
@@ -174,7 +200,8 @@ public class MainView extends JFrame {
         idField.setBorder(defaultBorder);
         searchField.setBorder(defaultBorder);
         if (!message.isBlank()) {
-            field.setBorder(BorderFactory.createLineBorder(Color.RED, 2, true));
+            field.setBorder(BorderFactory.createLineBorder(ERROR_COLOR, 2, true));
+            field.requestFocusInWindow();
         }
     }
 
@@ -188,8 +215,6 @@ public class MainView extends JFrame {
         int answer = JOptionPane.showConfirmDialog(this,
                 question, "Bestätigen", JOptionPane.YES_NO_OPTION);
         return answer == JOptionPane.YES_OPTION;
-
-
     }
 
     /** Text unten im Fenster setzen, z. B. "Lade Buch ..." */
